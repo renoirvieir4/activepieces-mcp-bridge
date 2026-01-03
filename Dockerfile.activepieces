@@ -1,0 +1,23 @@
+FROM activepieces/activepieces:latest
+
+# Apply enterprise patches
+RUN cd /usr/src/app/dist/packages/server/api && \
+    sed -i "s/embeddingEnabled: false/embeddingEnabled: true/g" main.cjs && \
+    sed -i "s/globalConnectionsEnabled: false/globalConnectionsEnabled: true/g" main.cjs && \
+    sed -i "s/customRolesEnabled: false/customRolesEnabled: true/g" main.cjs && \
+    sed -i "s/environmentsEnabled: false/environmentsEnabled: true/g" main.cjs && \
+    sed -i "s/auditLogEnabled: false/auditLogEnabled: true/g" main.cjs && \
+    sed -i "s/managePiecesEnabled: false/managePiecesEnabled: true/g" main.cjs && \
+    sed -i "s/manageTemplatesEnabled: false/manageTemplatesEnabled: true/g" main.cjs && \
+    sed -i "s/customAppearanceEnabled: false/customAppearanceEnabled: true/g" main.cjs && \
+    sed -i 's/teamProjectsLimit: "NONE"/teamProjectsLimit: "UNLIMITED"/g' main.cjs && \
+    sed -i "s/projectRolesEnabled: false/projectRolesEnabled: true/g" main.cjs && \
+    sed -i "s/customDomainsEnabled: false/customDomainsEnabled: true/g" main.cjs && \
+    sed -i "s/apiKeysEnabled: false/apiKeysEnabled: true/g" main.cjs && \
+    sed -i "s/ssoEnabled: false/ssoEnabled: true/g" main.cjs && \
+    sed -i "s/includedAiCredits: 0/includedAiCredits: 1000000/g" main.cjs
+
+# Patch MCP trigger to expose parameters directly at trigger level
+# This allows using {{trigger.to}} instead of {{trigger.body.to}}
+RUN find /usr/src/app -name "mcp-tool.js" -path "*piece-mcp*" -exec \
+    sed -i 's/return \[context.payload\];/return [{ ...context.payload.body, _request: context.payload }];/' {} \;

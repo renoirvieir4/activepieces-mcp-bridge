@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  mcp-bridge:
+    build: .
+    ports:
+      - "3100:3100"
+    environment:
+      - ACTIVEPIECES_URL=https://activepieces.godellab.com
+      - ACTIVEPIECES_PROJECT_ID=T7xvu9Cy3qwJeFRfbgZB1
+      - ACTIVEPIECES_TOKEN=fzXPFFaYWyie4oFH5TSS7jJ6dxw7DcPWctnw3Wo6lmqD1BbhvHFkndHZNmAAYEm9ebtho9pv
+      - PORT=3100
+    restart: unless-stopped
